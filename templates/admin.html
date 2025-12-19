@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <meta charset="UTF-8">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        header a {
+            position: absolute;
+            right: 20px;
+            top: 25px;
+            color: #fff;
+            text-decoration: none;
+            background: #ef4444;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            width: 250px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-8px); }
+
+        .card b {
+            font-size: 36px;
+            color: #2563eb;
+        }
+
+        .actions {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .actions a {
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 22px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 8px;
+            color: white;
+            background: #22c55e;
+        }
+
+        .actions a:last-child { background: #3b82f6; }
+
+        .filter {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .filter input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5f5;
+        }
+
+        canvas {
+            width: 90% !important;
+            max-width: 900px;
+            margin: 20px auto;
+            display: block;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 90%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+            padding: 14px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover { background: #f1f5f9; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1> Admin Dashboard</h1>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="cards">
+    <div class="card">Total Records<br><b>{{ total }}</b></div>
+    <div class="card">Today Attendance<br><b>{{ today }}</b></div>
+</div>
+
+<div class="actions">
+    <a href="/"> Open Camera</a>
+    <a href="/download">Download CSV</a>
+</div>
+
+<div class="filter">
+     Filter by Date:
+    <input type="date" id="dateFilter">
+</div>
+
+<canvas id="attendanceChart" height="120"></canvas>
+
+<h2 style="text-align:center"> Attendance Records</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Date</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+</table>
+
+<script>
+let chart;
+
+function render(data) {
+    const tbody = document.getElementById("table-body");
+    tbody.innerHTML = "";
+
+    let count = {};
+
+    data.forEach(row => {
+        // table
+        const tr = document.createElement("tr");
+        row.forEach(col => {
+            const td = document.createElement("td");
+            td.innerText = col;
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+
+        // chart count
+        count[row[0]] = (count[row[0]] || 0) + 1;
+    });
+
+    // chart
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById("attendanceChart"), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(count),
+            datasets: [{
+                label: "Attendance Count",
+                data: Object.values(count),
+                backgroundColor: "#38bdf8"
+            }]
+        }
+    });
+}
+
+fetch('/attendance')
+.then(res => res.json())
+.then(data => {
+    render(data);
+
+    document.getElementById("dateFilter").addEventListener("change", e => {
+        let d = e.target.value;
+        render(data.filter(r => r[1] === d));
+    });
+});
+</script>
+
+</body>
+</html>

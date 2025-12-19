@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FaceTrack Attendance</title>
+    <meta charset="UTF-8">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            color: #1e293b;
+        }
+
+        /* Header with site name and navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: #1e293b;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: white;
+            margin-left: 20px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            background-color: #2563eb;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        button {
+            padding: 12px 26px;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .start {
+            background: #22c55e;
+            color: white;
+            box-shadow: 0 0 10px #22c55e70;
+        }
+
+        .start:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #22c55e;
+        }
+
+        .stop {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 0 10px #ef444470;
+        }
+
+        .stop:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #ef4444;
+        }
+
+        .camera-box {
+            margin: 20px auto;
+            width: 660px;
+            max-width: 95%;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            border: 2px solid #2563eb;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+            color: #1e293b;
+        }
+
+        table {
+            margin: 20px auto 50px;
+            width: 90%;
+            max-width: 1000px;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #2563eb;
+            padding: 14px;
+            color: white;
+            font-size: 16px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        @media(max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            nav a {
+                margin-left: 0;
+                margin-right: 10px;
+            }
+
+            button {
+                width: 90%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>FaceTrack Attendance</h1>
+    <nav>
+        <a href="/login">🔐 Login</a>
+        <a href="/admin">📊 Admin Dashboard</a>
+    </nav>
+</header>
+
+<div class="controls">
+    <button class="start" onclick="startCamera()">▶ Start Camera</button>
+    <button class="stop" onclick="stopCamera()">⏹ Stop Camera</button>
+</div>
+
+<div class="camera-box">
+    <img id="cameraFeed" src="" alt="Camera Feed">
+</div>
+
+<h2> Live Attendance Records</h2>
+
+<table id="attendanceTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Date</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+function startCamera() {
+    fetch('/start_camera')
+        .then(() => {
+            document.getElementById("cameraFeed").src = "/video_feed";
+        });
+}
+
+function stopCamera() {
+    fetch('/stop_camera')
+        .then(() => {
+            document.getElementById("cameraFeed").src = "";
+        });
+}
+
+function loadAttendance() {
+    fetch('/attendance')
+        .then(res => res.json())
+        .then(data => {
+            let tbody = document.querySelector("#attendanceTable tbody");
+            tbody.innerHTML = "";
+            data.forEach(row => {
+                let tr = document.createElement("tr");
+                row.forEach(cell => {
+                    let td = document.createElement("td");
+                    td.innerText = cell;
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        });
+}
+
+setInterval(loadAttendance, 4000);
+</script>
+
+</body>
+</html>

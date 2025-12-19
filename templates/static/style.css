@@ -1,0 +1,101 @@
+body {
+    font-family: Arial;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background: #1f2937;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.center {
+    text-align: center;
+    margin-top: 100px;
+}
+
+input {
+    display: block;
+    margin: 10px auto;
+    padding: 10px;
+    width: 250px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #10b981;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.error {
+    color: red;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    margin: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin: 10px;
+    width: 200px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    font-size: 18px;
+}
+
+.actions {
+    text-align: center;
+    margin: 20px;
+}
+
+.actions a {
+    margin: 10px;
+    padding: 10px 20px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+table {
+    width: 80%;
+    margin: auto;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #1f2937;
+    color: white;
+}
+
+.top-bar {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.top-bar a {
+    margin: 0 10px;
+    text-decoration: none;
+}
